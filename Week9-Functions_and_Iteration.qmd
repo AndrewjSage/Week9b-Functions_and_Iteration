@@ -1,0 +1,282 @@
+---
+title: "Untitled"
+format:
+  html:
+    embed-resources: true
+editor: source
+---
+
+```{r}
+library(tidyverse)
+```
+
+## Functions 
+
+A function takes in one or more inputs and returns one or more outputs. 
+
+### Example 1: Function with Real Number Inputs
+
+Write a function called `sum_of_squares` that takes in two real numbers x and y, and returns the sum of the squares of these numbers. 
+
+```{r}
+sum_of_squares <- function(x, y){
+  # inputs are real numbers x and y
+  # output is sum of squares of x and y
+  z <- x^2 + y^2
+  return(z)
+}
+```
+
+```{r}
+sum_of_squares(x=3, y=7)
+```
+
+```{r}
+sum_of_squares(x= c(1, 3), y=c(2, 4))
+```
+
+
+
+## Function with Vectors and Dataframes as Inputs
+
+The `starwars` dataset contains information on characters that appear in the Star Wars movies. 
+
+```{r}
+data(starwars)
+head(starwars)
+```
+
+
+```{r}
+ggplot(data=starwars, aes(x=mass)) + geom_histogram() + ggtitle("Mass Distribution")
+```
+
+```{r}
+starwars %>% arrange(desc(mass))
+```
+
+
+```{r}
+ggplot(data=starwars, aes(x=height)) + geom_histogram() + ggtitle("Height Distribution")
+```
+
+```{r}
+starwars %>% arrange(desc(height))
+```
+
+```{r}
+ggplot(data=starwars, aes(x=birth_year)) + geom_histogram() + ggtitle("Birth Year Distribution")
+```
+
+```{r}
+starwars %>% arrange(desc(birth_year))
+```
+
+
+```{r}
+mean(starwars$mass, na.rm=TRUE)
+```
+
+Why might this not be a good representation of the average mass of star wars characters?
+
+A **trimmed mean** is a version of the mean that excludes the largest and smallest m numbers (where m is an integer). Calculate trimmed means for mass, height, and birth year that exclude the maximum and minimum values. 
+
+Why is the following code sub-optimal?  
+
+
+```{r}
+#mass calculation
+(sum(starwars$mass, na.rm=TRUE) - min(starwars$mass, na.rm=TRUE) - max(starwars$mass, na.rm=TRUE)) / (sum(!is.na(starwars$mass)) - 2)
+```
+
+```{r}
+#height calculation
+(sum(starwars$height, na.rm=TRUE) - min(starwars$height, na.rm=TRUE) - max(starwars$height, na.rm=TRUE)) / (sum(!is.na(starwars$height)) - 2)
+```
+
+```{r}
+#age calculation
+(sum(starwars$birth_year, na.rm=TRUE) - min(starwars$birth_year, na.rm=TRUE) - max(starwars$birth_year, na.rm=TRUE)) / (sum(!is.na(starwars$birth_year)) - 2)
+```
+
+### Example 2: 
+
+Write a function that calculates the trimmed mean, excluding the maximum and minimum value for a given vector. Exclude NA's from the calculation.
+
+```{r}
+
+trimmed_mean <- function(x){
+  # input a vector x
+  # output the mean, excluding largest and smallest values, and NA's
+  
+  tm <- (sum(x, na.rm=TRUE) - max(x, na.rm=TRUE) - min(x, na.rm=TRUE)) / (sum(!is.na(x))-2)
+  return(tm)
+}
+```
+
+```{r}
+trimmed_mean(x=starwars$mass)
+trimmed_mean(x=starwars$height)
+trimmed_mean(x=starwars$birth_year)
+```
+
+
+### Practice 1
+
+Write a function that inputs two numbers, x and y, and calculates the sum of their absolute values. You may use the built in function `abs()`. 
+
+```{r}
+# type code here
+```
+
+Test the function by inputing numbers for x and y and checking that it returns the correct result. 
+
+### Practice 2
+
+Write a function that input a vector x and calculates the range of values (max - min). 
+
+```{r}
+# type here
+```
+
+
+Test the function by creating a vector of values and putting it into the function. 
+
+```{r}
+# type code here
+```
+
+Test the function using a variable from the star wars dataset. 
+
+```{r}
+# type code here
+```
+
+### Practice 3
+
+Write a function called `distance` that takes in two vectors, x and y, and computes the Euclidean distance between the points. Note that for two p-dimensional points x and y, the Euclidean distance is given by $\sqrt{\displaystyle\sum_{i=1}^{p}(\vec{x}_i-\vec{y}_i)^2}$
+
+```{r}
+#type here
+```
+
+Test your function by computing the distance between each of the following vectors 
+
+i)
+```{r}
+x <- c(0, 5)
+y <- c(3, 7)
+```
+
+ii)
+```{r}
+x <- c(6, 7)
+y <- c(6, 7)
+```
+
+iii)
+```{r}
+x <- c(-2, 3, 6)
+y <- c(1, 4, 7)
+```
+
+### Practice 4
+
+Now create a more advanced version of a trimmed mean function that trims the largest m values, and also smallest m values, before computing the mean. The inputs should be the vector, and the value of m. Ensure that your function works on vectors that contain missing values. Hint: you will need to first exclude NA's. This can be done using `x <- x[!is.na(x)]`
+
+
+```{r}
+#type here
+```
+
+Test your function on the mass variable in the `starwars` dataset, using m=1, m=3, and m=5.
+
+```{r}
+#type here
+```
+
+
+## Iteration
+
+Iteration means performing the same opertation many times.
+
+The diamonds dataset contains information on variables pertaining to a large sample of natural diamonds. 
+
+```{r}
+data(diamonds)
+diamonds <- data.frame(diamonds)
+head(diamonds)
+```
+
+The `across` command allows us to perform the same calculation on all columns at once. 
+
+```{r}
+diamonds |> 
+  summarize(
+    across(where(is.numeric), 
+      list(mean = \(x) mean(x, na.rm = TRUE))
+  ))
+```
+
+
+In many situations, we will want to perform the same function to multiple columns of a dataframe. For example, it is often helpful to standardize variables before entering them into a statistical model or a machine learning algorithm. 
+
+Note: standardizing means subtracting the mean, and dividing by the standard deviation. Thus, a standardized score (or z-score) tells us how many standard deviations an observation lies above or below the mean. 
+
+We could easily write our own function to standardize, but the `scale` function in R does this already. 
+
+
+Create a new dataframe containing standardized versions of all numeric variables in the diamonds dataset, using each of the following three techniques: 
+
+
+1. Using `transmute`
+
+```{r}
+diamonds_scaled <- diamonds %>% transmute(
+  carat = scale(carat),
+  depth = scale(depth), 
+  table = scale(table), 
+  price = scale(price), 
+  x = scale(x), 
+  y = scale(y),
+  z = scale(z)
+  )
+
+head(diamonds_scaled)
+```
+
+
+2. Using a for loop
+
+```{r}
+diamonds_scaled2 <- diamonds
+for(i in seq_along(is.numeric(diamonds))){
+  diamonds[,i] <- scale(diamonds[,i])
+}
+
+head(diamonds_scaled2)
+```
+
+Note: the textbook recommends using `seq_along(diamonds)` in place of `1:ncol(diamonds)`. These functions are equivalent, except `seq_along` better handles zero-length vectors.  
+
+3. Using the `apply()` function
+
+The `apply()` function applies a function over all rows or columns of a dataframe. The `MARGIN` argument specifies whether the function should be applied to the rows(1) or columns(2) of the dataframe. 
+
+```{r}
+diamonds_scaled3 <- map_df(diamonds |> select(is.numeric), scale)
+
+head(diamonds_scaled3)
+```
+
+### What is the difference between the across and map_df functions? When should we use each?
+
+Type here. 
+
+### Practice with Iteration
+
+Use the `accross` and `map_df` function to calculate statistics of interest using the starwars dataset. 
+
+```{r}
+# type here
+```
